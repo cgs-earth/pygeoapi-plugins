@@ -81,7 +81,7 @@ def huc_config():
             ],
             'filter': [
                 'FILTER(REGEX(STR(?containedCatchment), "/ref/hu[0-9]+/"))',
-                'BIND(REPLACE(STR(?containedCatchment), "^.*ref/(hu[0-9]+)/.*$", "$1") AS ?hucLevel)'
+                'BIND(REPLACE(STR(?containedCatchment), "^.*ref/(hu[0-9]+)/.*$", "$1") AS ?hucLevel)',
             ],
         },
     }
