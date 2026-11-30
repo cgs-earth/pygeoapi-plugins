@@ -40,7 +40,12 @@ from geoalchemy2.functions import (
     ST_SimplifyVW,
     ST_SimplifyPreserveTopology,
     ST_SnapToGrid,
+    ST_SetSRID,
     ST_Transform,
+    ST_XMax,
+    ST_XMin,
+    ST_YMax,
+    ST_YMin,
 )
 
 from sqlalchemy.sql import select, func
@@ -226,38 +231,48 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
         keywords=None,
         **kwargs,
     ):
-        """Create TileJSON representation"""
+        """Create TileJSON 3.0.0 representation"""
         service_url = url_join(
             server_url, f'collections/{dataset}/tiles/{tileset}'
         )
-        tiles_url = url_join(
-            service_url, '{tileMatrix}/{tileRow}/{tileCol}?f=mvt'
-        )
+        # OGC tile paths are {tileMatrix}/{tileRow}/{tileCol}, which is
+        # z/y/x. TileJSON tokens are named, so the order is kept
+        tiles_url = url_join(service_url, '{z}/{y}/{x}?f=mvt')
         tilejson_url = url_join(service_url, 'metadata?f=tilejson')
 
         metadata = dict()
         metadata['tilejson'] = '3.0.0'
-        metadata['name'] = title
-        metadata['attribution'] = None
-        metadata['description'] = description
-        metadata['tiles'] = tiles_url
+        metadata['tiles'] = [tiles_url]
+        if title:
+            metadata['name'] = title
+        if description:
+            metadata['description'] = description
         metadata['tilejson_url'] = tilejson_url
         metadata['minzoom'] = self.min_zoom
         metadata['maxzoom'] = self.max_zoom
 
+        # TileJSON bounds are in WGS84 longitude and latitude
         geom_column = getattr(self.table_model, self.geom)
-        stmt = select(ST_Extent(geom_column))
+        extent = ST_Extent(geom_column)
+        storage_srid = get_srid(self.storage_crs)
+        if storage_srid != 4326:
+            extent = ST_Transform(ST_SetSRID(extent, storage_srid), 4326)
+        extent = select(extent.label('extent')).subquery().c.extent
+        stmt = select(
+            ST_XMin(extent), ST_YMin(extent), ST_XMax(extent), ST_YMax(extent)
+        )
         with Session(self._engine) as session:
-            extent = (
-                str(session.execute(stmt).scalar())
-                .removeprefix('BOX(')
-                .removesuffix(')')
-                .replace(',', ' ')
-                .split()
-            )
-            minx, miny, maxx, maxy = map(float, extent)
-            metadata['bounds'] = f'{minx}, {miny}, {maxx}, {maxy}'
-            metadata['center'] = f'{(minx + maxx) / 2}, {(miny + maxy) / 2}'
+            bbox = session.execute(stmt).one()
+
+        # An empty table has no extent
+        if None not in bbox:
+            minx, miny, maxx, maxy = map(float, bbox)
+            metadata['bounds'] = [minx, miny, maxx, maxy]
+            metadata['center'] = [
+                (minx + maxx) / 2,
+                (miny + maxy) / 2,
+                self.min_zoom,
+            ]
 
         # List every column, then restore the provider's own fields. They
         # are kept, not copied: copied columns bring a copy of their table,

@@ -73,13 +73,15 @@ def huc_config():
                 'hyf': '<https://www.opengis.net/def/schema/hy_features/hyf/>'
             },
             'bind': {'name': 'uri', 'variable': '?huc'},
-            'select': '?huc ?hucLevel (GROUP_CONCAT(?containedCatchment; SEPARATOR="|") AS ?hucs)',
+            # GROUP_CONCAT only joins strings, so IRIs need STR()
+            'select': '?huc ?hucLevel (GROUP_CONCAT(STR(?containedCatchment); SEPARATOR="|") AS ?hucs)',
             'groupby': '?huc ?hucLevel',
             'where': [
                 '?containedCatchment hyf:containingCatchment ?huc',
             ],
             'filter': [
-                'BIND(REPLACE(STR(?containedCatchment), "^.*ref/(hu[0-9]+)/.*$", "$1") AS ?hucLevel)'
+                'FILTER(REGEX(STR(?containedCatchment), "/ref/hu[0-9]+/"))',
+                'BIND(REPLACE(STR(?containedCatchment), "^.*ref/(hu[0-9]+)/.*$", "$1") AS ?hucLevel)',
             ],
         },
     }
@@ -203,7 +205,15 @@ def test_query_nested_results(huc_config):
     feature_id = '01'
     feature = p.get(feature_id)
 
-    for result in feature['properties']['datasets']:
+    datasets = feature['properties']['datasets']
+    assert sorted(r['hucLevel'] for r in datasets) == [
+        'hu04',
+        'hu06',
+        'hu08',
+        'hu10',
+    ]
+
+    for result in datasets:
         hucLevel = result['hucLevel']
         hucs = result['hucs']
 
