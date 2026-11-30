@@ -361,12 +361,8 @@ METADATA_ARGS = {
 }
 TILES_URL = (
     f'{SERVER_URL}/collections/{DATASET}/tiles/{TILESET}'
-    '/{tileMatrix}/{tileRow}/{tileCol}?f=mvt'
+    '/{z}/{y}/{x}?f=mvt'
 )
-
-
-def _floats(value):
-    return [float(v) for v in value.split(',')]
 
 
 def test_get_metadata_tilejson(config):
@@ -380,7 +376,8 @@ def test_get_metadata_tilejson(config):
     assert metadata['tilejson'] == '3.0.0'
     assert metadata['name'] == 'Waterways'
     assert metadata['description'] == 'Burundi waterways'
-    assert metadata['tiles'] == TILES_URL
+    assert metadata['tiles'] == [TILES_URL]
+    assert 'attribution' not in metadata
     assert metadata['tilejson_url'] == (
         f'{SERVER_URL}/collections/{DATASET}/tiles/{TILESET}'
         '/metadata?f=tilejson'
@@ -389,14 +386,14 @@ def test_get_metadata_tilejson(config):
     assert metadata['maxzoom'] == 15
 
     # Extent of the waterways table
-    minx, miny, maxx, maxy = _floats(metadata['bounds'])
+    minx, miny, maxx, maxy = metadata['bounds']
     assert [minx, miny, maxx, maxy] == pytest.approx(
         [28.984538, -4.481743, 30.866397, -2.309680], abs=1e-6
     )
 
     # The middle of the extent
-    assert _floats(metadata['center']) == pytest.approx(
-        [(minx + maxx) / 2, (miny + maxy) / 2]
+    assert metadata['center'] == pytest.approx(
+        [(minx + maxx) / 2, (miny + maxy) / 2, 0]
     )
 
     [layer] = metadata['vector_layers']
