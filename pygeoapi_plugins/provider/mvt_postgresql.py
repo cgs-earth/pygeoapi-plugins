@@ -136,7 +136,7 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
         # Caps on each tile, at every zoom
         limits = provider_def.get('limits', {})
         # Maximum number of features in a tile, keeping the largest
-        self.tile_limit = limits.get('features', 0)
+        self.tile_limit = limits.get('features', 50000)
         # Maximum tile size (in MB)
         self.tile_size = limits.get('size_mb', 0) * 1024 * 1024
 

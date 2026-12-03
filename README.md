@@ -208,7 +208,7 @@ providers:
       method: ST_SimplifyPreserveTopology # default
       tolerance_px: 0.5 # default
     limits: # per tile, at every zoom
-      features: 1000 # default 0, no limit
+      features: 1000 # default 50000; 0 for no limit
       size_mb: 10 # default 0, no limit
     jit: false # default
 ```
@@ -243,9 +243,10 @@ width, so it is the same on screen in any storage CRS.
 
 #### `limits`
 
-`features` caps the number of features in a tile, keeping those with the longest bounding box. `size_mb`
-caps a tile's size: a tile over it is rendered again with proportionally fewer features. Both cap each tile
-separately, so tiles that are only partly covered by the data keep more features than full ones.
+`features` caps the number of features in a tile, 50,000 by default or none with `0`, keeping those with the
+longest bounding box. `size_mb` caps a tile's size: a tile over it is rendered again with proportionally fewer
+features. Both cap each tile separately, so tiles that are only partly covered by the data keep more features
+than full ones.
 
 #### `jit`
 
