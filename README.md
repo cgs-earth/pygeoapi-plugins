@@ -193,100 +193,65 @@ Additional OGC API - Tile providers are listed below
 ### MVT PostgreSQL
 
 The MVT PostgreSQL Provider extends the core provider, to include additional supports for rendering features
-efficiently at low zoom. The threshold for applying limits can be controlled with the configuration option
-`disable_at_z`. The default value for the zoom threshold is 6.
-
-The first way to filter the features that are rendered is by setting a minimum pixel size. The
-configuration option `min_pixel` provider will drop features that are less than a pixel in the
-rendered tile. The default value for minimum pixel size is 512. The following configuration
-would render half pixel features until zoom level 10.
+efficiently at low zoom. It is configured with three optional blocks:
 
 ```yaml
 providers:
   - type: tile
     name: pygeoapi_plugins.provider.mvt_postgresql.MVTPostgreSQLProvider_
     ...
-    disable_at_z: 10
-    mix_pixel: 256 # a full pixel in the tile
+    tile_opts: # false turns these off
+      max_zoom: 5 # default; applies to this zoom level and lower
+      filter: "population > 200000 / ({z} * 2)" # optional
+      grid: 512 # default
+    simplify: # false turns simplification off
+      method: ST_SimplifyPreserveTopology # default
+      tolerance_px: 0.5 # default
+    limits: # per tile, at every zoom
+      features: 1000 # default 0, no limit
+      size_mb: 10 # default 0, no limit
+    jit: false # default
 ```
 
-The second way to filter the features that are rendered in a tile is using a modified CQL expression. The
-CQL expression can be used to determine render priority based on non-geographic attributes of a feature
-The following configuration would only render features with a population larger than 100,000:
+`grid` and `tolerance_px` count pixels of a tile drawn 512 pixels wide.
 
-```yaml
-providers:
-  - type: tile
-    name: pygeoapi_plugins.provider.mvt_postgresql.MVTPostgreSQLProvider_
-    ...
-    tile_threshold: "population > 100000"
-```
+#### `tile_opts`
 
-The CQL expression can be formatted with a `z` value (minimum zoom is 1). This allows the parameter filter to be dynamic
-based on the zoom level of the tile. The following configuration would render tiles of successively
-smaller populations for every subsequent zoom level increase:
+At zoom levels up to `max_zoom`, features are first filtered by the CQL expression `filter`, and those that
+pass are then thinned on a `grid` x `grid` grid of each tile. One rule applies to every geometry type:
 
-```yaml
-providers:
-  - type: tile
-    name: pygeoapi_plugins.provider.mvt_postgresql.MVTPostgreSQLProvider_
-    ...
-    disable_at_z: 5
-    tile_threshold: "population_served_count > 200000 / ({z} * 2)"
-    # z{0}: population_served_count > 100000
-    # z{1}: population_served_count > 100000
-    # z{2}: population_served_count > 50000
-    # z{3}: population_served_count > 33333
-    # z{4}: population_served_count > 25000
-```
+- Features whose bounding box is at least a cell wide or tall are kept.
+- Smaller features, points included, are placed by the centre of their bounding box, and only the
+  largest in each cell is kept. A tile holds at most `grid`² of them, so dense clusters of small
+  features thin out instead of vanishing.
 
-The third configuration option `tile_limit` can be specified to enforce a maximum number of features in a single tile.
-This will apply to all tiles regardless of if the other filters are enabled by `disable_at_z`. Features will be ordered
-by the size of there bounding box, pruning the smallest feature until the feature limit is met for the tile. Point-based geometry are pruned at random.
+The `filter` can be formatted with a `z` value (minimum zoom is 1), to make it depend on the zoom level. The
+example above keeps successively smaller populations at each zoom: `population > 100000` at zoom 0 and 1,
+`population > 50000` at zoom 2, and so on. Only features that pass the `filter` compete for a cell.
 
-```yaml
-providers:
-  - type: tile
-    name: pygeoapi_plugins.provider.mvt_postgresql.MVTPostgreSQLProvider_
-    ...
-    disable_at_z: 0 # Apply no CQL or Pixel Size filter
-    tile_limit: 1000 # No more than 1000 features in a single tile
-```
+Whether a feature is kept depends only on the feature and the features in its own cell, never on how many
+others fall in the tile, so dense and sparse tiles are filtered alike and tile edges do not show. Ties are
+broken by a hash of the feature id, so the same features are kept on every request. Lower `grid` to make
+tiles smaller: on the densest tile of the test point layer, unthinned at about 810 KB, 512 gives about 365 KB,
+256 about 200 KB and 128 about 105 KB.
 
-The fourth configuration option `simplify_geometry` can be specified to reduce the number of vertices at low zooms.
-This will apply to all tiles regardless of if the other filters are enabled by `disable_at_z`.
+#### `simplify`
 
-```yaml
-providers:
-  - type: tile
-    name: pygeoapi_plugins.provider.mvt_postgresql.MVTPostgreSQLProvider_
-    simplify_geometry: true
-    # Simplification tolerance value scales with zoom level:
-    #   z{0}: tolerance = 0.1
-    #   z{2}: tolerance = 0.1
-    #   z{4}: tolerance = 0.01
-    #   z{6}: tolerance = 0.001
-    #   z{8}: tolerance = 0.0001
-    simplify_method: ST_SimplifyPreserveTopology # default
-    # Must be one of:
-    #   ST_Simplify
-    #   ST_SimplifyPreserveTopology
-    #   ST_SimplifyVW
-    #   ST_SnapToGrid
-    ...
-```
+Geometries are simplified with `method`, one of `ST_Simplify`, `ST_SimplifyPreserveTopology`, `ST_SimplifyVW`
+or `ST_SnapToGrid`, by a tolerance of `tolerance_px` pixels at every zoom. The tolerance follows the tile's
+width, so it is the same on screen in any storage CRS.
 
-The fifth configuration option `tile_limit` can be specified to enforce a maximum size (in Mb) for a single tile.
-This will apply to all tiles regardless of if the other filters are enabled by `disable_at_z`.
+#### `limits`
 
-```yaml
-providers:
-  - type: tile
-    name: pygeoapi_plugins.provider.mvt_postgresql.MVTPostgreSQLProvider_
-    ...
-    disable_at_z: 0 # Apply no CQL or Pixel Size filter
-    tile_size: 10 # Tile size shall be no more than 10Mb
-```
+`features` caps the number of features in a tile, keeping those with the longest bounding box. `size_mb`
+caps a tile's size: a tile over it is rendered again with proportionally fewer features. Both cap each tile
+separately, so tiles that are only partly covered by the data keep more features than full ones.
+
+#### `jit`
+
+PostGIS functions are costed high, so PostgreSQL compiles tile queries with JIT, which often takes longer than
+running them: on the test data, turning it off made mid-zoom tiles up to five times faster. JIT is turned off
+for tile queries only, unless `jit` is `true`, which leaves the database's setting.
 
 ### MVT PostgreSQL with Caching
 

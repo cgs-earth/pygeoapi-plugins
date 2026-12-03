@@ -32,22 +32,26 @@ import logging
 from enum import Enum
 from geoalchemy2.functions import (
     Box2D,
-    ST_Area,
     ST_AsMVTGeom,
     ST_AsMVT,
+    ST_Centroid,
     ST_Extent,
     ST_Simplify,
     ST_SimplifyVW,
     ST_SimplifyPreserveTopology,
     ST_SnapToGrid,
     ST_SetSRID,
+    ST_SRID,
     ST_Transform,
+    ST_X,
+    ST_Y,
     ST_XMax,
     ST_XMin,
     ST_YMax,
     ST_YMin,
 )
 
+from sqlalchemy import Text, and_, cast, or_, text
 from sqlalchemy.sql import select, func
 from sqlalchemy.orm import Session
 from pygeofilter.parsers.ecql import parse as parse_ecql_text
@@ -60,6 +64,10 @@ from pygeoapi.crs import get_srid
 from pygeoapi.util import url_join, human_size
 
 LOGGER = logging.getLogger(__name__)
+
+# `tile_opts.grid` and `simplify.tolerance_px` count pixels of a tile
+# drawn this many pixels wide
+TILE_PIXELS = 512
 
 
 class SimplifyMethods(Enum):
@@ -95,11 +103,25 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
         MVTPostgreSQLProvider.__init__(self, provider_def)
 
         self.layer = provider_def.get('layer', self.table)
-        self.disable_at_z = provider_def.get('disable_at_z', 6)
-        self.simplify_geometry = provider_def.get('simplify_geometry', True)
+
+        # Zooms up to `max_zoom` are filtered by `filter`, then thinned
+        # on a `grid` x `grid` grid of each tile. `tile_opts: false`
+        # turns this off
+        tile_opts: dict = provider_def.get('tile_opts', {})
+        if tile_opts is False:
+            tile_opts = {'max_zoom': -1}
+        self.max_zoom_to_apply = tile_opts.get('max_zoom', 5)
+        self.tile_threshold = tile_opts.get('filter')
+        self.grid = tile_opts.get('grid', TILE_PIXELS)
+
+        # Simplify by a tolerance in pixels. `simplify: false` turns
+        # this off
+        simplify = provider_def.get('simplify', {})
+        self.simplify_geometry = simplify is not False
+        self.tolerance_px = (simplify or {}).get('tolerance_px', 0.5)
         try:
-            simplify_method = provider_def.get(
-                'simplify_method', 'ST_SimplifyPreserveTopology'
+            simplify_method = (simplify or {}).get(
+                'method', 'ST_SimplifyPreserveTopology'
             )
             if self.simplify_geometry:
                 self.simplify_method = SimplifyMethods[simplify_method]
@@ -111,31 +133,24 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
             LOGGER.error(msg)
             raise RuntimeError(msg)
 
-        # Apply filters to low zoom levels
-        self.tile_threshold = provider_def.get('tile_threshold')
-        # Filter based on on features bigger than a grid
-        # within the tiles of dimensions `min_pixel` x `min_pixel`.
-        # The larger the value, the smaller a feature needs to be
-        # for it to be rendered as a pixel in the tile.
-        self.min_pixel = provider_def.get('min_pixel', 512)
-
-        # Maximum number of features in a tile
-        self.tile_limit = provider_def.get('tile_limit', 0)
-        geom_column = getattr(self.table_model, self.geom)
-        with Session(self._engine) as session:
-            row = session.query(
-                func.ST_GeometryType(geom_column).label('geom_type')
-            ).first()  # type: ignore
-            self.tile_limit_order = (
-                func.random()
-                if row and 'point' in row[0].lower()
-                else ST_Area(Box2D(geom_column)).desc()
-            )
+        # Caps on each tile, at every zoom
+        limits = provider_def.get('limits', {})
+        # Maximum number of features in a tile, keeping the largest
+        self.tile_limit = limits.get('features', 0)
         # Maximum tile size (in MB)
-        self.tile_size = provider_def.get('tile_size', 0) * 1024 * 1024
+        self.tile_size = limits.get('size_mb', 0) * 1024 * 1024
+
+        # PostGIS functions are costed high, so PostgreSQL compiles tile
+        # queries with JIT, which takes longer than running them. Off by
+        # default; `jit: true` leaves the database's setting
+        self.jit = provider_def.get('jit', False)
 
         self.min_zoom = provider_def['options']['zoom']['min']
         self.max_zoom = provider_def['options']['zoom']['max']
+        # Get the geometry column
+        self.geom_column = getattr(self.table_model, self.geom)
+        # Get the id column
+        self.id = getattr(self.table_model, self.id_field)
 
     def get_layer(self):
         """
@@ -189,6 +204,9 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
 
         # Execute the query
         with Session(self._engine) as session:
+            if not self.jit:
+                session.execute(text('SET LOCAL jit = off'))
+
             result = session.execute(mvt_query).scalar()
             if result is None:
                 return
@@ -240,20 +258,18 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
         tiles_url = url_join(service_url, '{z}/{y}/{x}?f=mvt')
         tilejson_url = url_join(service_url, 'metadata?f=tilejson')
 
-        metadata = dict()
-        metadata['tilejson'] = '3.0.0'
-        metadata['tiles'] = [tiles_url]
-        if title:
-            metadata['name'] = title
-        if description:
-            metadata['description'] = description
-        metadata['tilejson_url'] = tilejson_url
-        metadata['minzoom'] = self.min_zoom
-        metadata['maxzoom'] = self.max_zoom
+        metadata = {
+            'tilejson': '3.0.0',
+            'name': title,
+            'description': description,
+            'tiles': [tiles_url],
+            'tilejson_url': tilejson_url,
+            'minzoom': self.min_zoom,
+            'maxzoom': self.max_zoom,
+        }
 
         # TileJSON bounds are in WGS84 longitude and latitude
-        geom_column = getattr(self.table_model, self.geom)
-        extent = ST_Extent(geom_column)
+        extent = ST_Extent(self.geom_column)
         storage_srid = get_srid(self.storage_crs)
         if storage_srid != 4326:
             extent = ST_Transform(ST_SetSRID(extent, storage_srid), 4326)
@@ -315,9 +331,6 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
 
         :returns: a SQLAlchemy CTE query that returns the MVT tile features
         """
-        # Get the feature and geometry columns
-        feature_id = getattr(self.table_model, self.id_field)
-        geom_column = getattr(self.table_model, self.geom)
 
         # Store envelope in geometry column's SRID
         storage_srid = get_srid(self.storage_crs)
@@ -329,41 +342,158 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
             envelope if same_srid else ST_Transform(envelope, storage_srid)
         )
 
-        # Create filters
-        filters = [geom_column.intersects(src_envelope)]
-        if z < self.disable_at_z:
-            filters2 = self._handle_z_filter(src_envelope, z)
-            filters.extend(filters2)
+        low_zoom = z <= self.max_zoom_to_apply
+        if low_zoom:
+            # Draw only the features kept
+            kept = self._thin(z, src_envelope, envelope, envelope_srid)
+            geom, size, feature_id = kept.c._geom, kept.c._size, kept.c.id
+            fields = [kept.c[field.name] for field in self.fields.values()]
+        else:
+            geom, size, feature_id = self.geom_column, self._size(), self.id
+            fields = list(self.fields.values())
 
         # Simplify geometry
         if self.simplify_geometry:
-            tolerance = 1 / 10 ** (z // 2)
-            tolerance = min(tolerance, 0.1)
-            geom_column = self.simplify_method(geom_column, tolerance)
+            tolerance = self._tile_width(src_envelope) / TILE_PIXELS
+            geom = self.simplify_method(geom, tolerance * self.tolerance_px)
 
         # Transform geometry to tile CRS if needed
         if same_srid is False:
-            geom_column = ST_Transform(geom_column, envelope_srid)
+            geom = ST_Transform(geom, envelope_srid)
 
         # Build the query
-        query = select(
-            feature_id.label('id'),
-            ST_AsMVTGeom(geom_column, envelope).label('mvtgeom'),
-            *self.fields.values(),
-        ).filter(*filters)
+        query = select(ST_AsMVTGeom(geom, envelope).label('mvtgeom'), *fields)
+        if not low_zoom:
+            # _thin filters the features it keeps
+            query = query.filter(self.geom_column.intersects(src_envelope))
 
-        # Apply tile limit if set
+        # Apply tile limit if set, keeping the largest features
         if tile_limit:
-            query = query.order_by(self.tile_limit_order).limit(tile_limit)
+            query = query.order_by(size.desc(), self._hash(feature_id))
+            query = query.limit(tile_limit)
 
         # Return as CTE
         return query.cte('mvtcte').table_valued()
 
-    def _handle_z_filter(self, src_envelope, z) -> list:
+    def _thin(self, z, src_envelope, envelope, envelope_srid):
+        """
+        Thins the features of a tile on a `grid` x `grid` grid.
+
+        Features at least a cell wide or tall are kept. Of the smaller
+        ones, points included, only the largest in each cell is kept,
+        placed by the centre of its bounding box. A small feature only
+        belongs to the tile holding its centre, and the cells run from
+        one tile edge to the next, so whether a feature is kept never
+        depends on the rest of the tile and tile edges do not show.
+
+        :returns: a subquery of the features kept, with their fields,
+                  stored geometry `_geom` and size `_size`
+        """
+        # The features in the tile, filtered by `tile_opts.filter`
+        filters = [
+            self.geom_column.intersects(src_envelope),
+            *self._handle_z_filter(z),
+        ]
+        features = self._measure(filters, envelope_srid)
+        ranked = self._rank(features, src_envelope, envelope)
+
+        kept = or_(ranked.c._large, ranked.c._rank == 1)
+        return select(*ranked.c).where(kept).subquery()
+
+    def _measure(self, filters, envelope_srid):
+        """
+        The features of a tile, with the size of their bounding box and
+        its centre in the tile's CRS. These are cheap to compute, unlike
+        the features' drawn geometries.
+
+        :returns: a subquery of the features
+        """
+        bbox = Box2D(self.geom_column)
+        centre = ST_SetSRID(ST_Centroid(bbox), ST_SRID(self.geom_column))
+        if envelope_srid != get_srid(self.storage_crs):
+            centre = ST_Transform(centre, envelope_srid)
+
+        # OFFSET 0 keeps PostgreSQL from computing each feature's size
+        # and centre again wherever they are used
+        return (
+            select(
+                *self.fields.values(),
+                self.geom_column.label('_geom'),
+                self._size().label('_size'),
+                centre.label('_centre'),
+            )
+            .filter(*filters)
+            .offset(0)
+            .subquery()
+        )
+
+    def _rank(self, features, src_envelope, envelope):
+        """
+        Marks the features at least a cell in size as `_large`, and ranks
+        the smaller ones in their cell, largest first, as `_rank`.
+
+        :returns: a subquery of the large features and the smaller ones
+                  whose centre is in the tile
+        """
+        f = features.c
+        cell_width = self._tile_width(src_envelope) / self.grid
+        large = f._size >= cell_width
+        in_tile, cell = self._cell(f._centre, envelope)
+
+        rank = func.row_number().over(
+            partition_by=(large, *cell),
+            order_by=(f._size.desc(), self._hash(f.id)),
+        )
+        return (
+            select(*f, large.label('_large'), rank.label('_rank'))
+            .filter(or_(large, in_tile))
+            .subquery()
+        )
+
+    def _cell(self, point, envelope):
+        """
+        Where a point is on the tile's grid. The top and left edges of a
+        tile belong to it, the bottom and right ones to its neighbours.
+
+        :returns: whether the point is in the tile, and its grid
+                  `(column, row)`, counting rows down from the top
+        """
+        x, y = ST_X(point), ST_Y(point)
+        xmin, xmax = ST_XMin(envelope), ST_XMax(envelope)
+        ymin, ymax = ST_YMin(envelope), ST_YMax(envelope)
+
+        in_tile = and_(x >= xmin, x < xmax, y > ymin, y <= ymax)
+        column = func.floor((x - xmin) / (xmax - xmin) * self.grid)
+        row = func.floor((ymax - y) / (ymax - ymin) * self.grid)
+        return in_tile, (column, row)
+
+    @staticmethod
+    def _tile_width(src_envelope):
+        """
+        A tile's width in the geometry column's units. Unlike its height
+        in a geographic CRS, it is the same for every tile of a zoom.
+        """
+        return ST_XMax(src_envelope) - ST_XMin(src_envelope)
+
+    def _size(self):
+        """The longer side of a feature's bounding box"""
+        bbox = Box2D(self.geom_column)
+        return func.greatest(
+            ST_XMax(bbox) - ST_XMin(bbox), ST_YMax(bbox) - ST_YMin(bbox)
+        )
+
+    @staticmethod
+    def _hash(feature_id):
+        """
+        Breaks ties between features the same way on every request.
+        An integer: md5 text sorts by collation, several times slower.
+        """
+        return func.hashtext(cast(feature_id, Text))
+
+    def _handle_z_filter(self, z) -> list:
         """
         Handles zoom level filters for the MVT query.
 
-        :param src_envelope: the tile envelope in the geometry column's SRID
         :param z: the zoom level of the tile
 
         :returns: a list of SQLAlchemy filter expressions to apply to the query
@@ -377,12 +507,5 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
                 self.tile_threshold.format(z=z or 1)
             )
             filters.append(self._get_cql_filters(tile_threshold))
-
-        else:
-            # Filter features based on tile extents
-            geom_column = getattr(self.table_model, self.geom)
-            bbox_area = ST_Area(Box2D(geom_column)).label('bbox_area')
-            min_pixel_area = ST_Area(src_envelope) / self.min_pixel**2
-            filters.append(bbox_area > min_pixel_area)
 
         return filters

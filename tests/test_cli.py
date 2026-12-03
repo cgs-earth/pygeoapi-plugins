@@ -72,12 +72,12 @@ def _collection(*providers):
 @pytest.fixture()
 def cache_def(tmp_path):
     # Cache zoom levels 0 and 1 only, to keep the test quick. With
-    # disable_at_z 0, small features are kept, so these tiles are not empty
+    # tile_opts off, small features are kept, so these tiles are not empty
     return _tile_provider(
         FILESYSTEM_CACHE,
         cache_directory=str(tmp_path / 'tiles'),
         disable_cache_at_z=2,
-        disable_at_z=0,
+        tile_opts=False,
     )
 
 
