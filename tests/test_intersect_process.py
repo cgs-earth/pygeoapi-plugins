@@ -38,7 +38,7 @@ import pytest
 import requests
 from pygeoapi.process.base import ProcessorExecuteError
 
-import pygeoapi_plugins.process.intersect as intersect
+from pygeoapi_plugins.process import intersect
 
 DATA = Path(__file__).parent / 'data'
 
@@ -112,7 +112,7 @@ def process_def():
 
 @pytest.fixture
 def bytes_data():
-    return '{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-109, 37], [-102, 37], [-102, 41], [-109, 41], [-109, 37]]]}}'  # noqa
+    return '{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-109, 37], [-102, 37], [-102, 41], [-109, 41], [-109, 37]]]}}'
 
 
 def test_execute_raises_when_missing_collection(process_def, bytes_data):

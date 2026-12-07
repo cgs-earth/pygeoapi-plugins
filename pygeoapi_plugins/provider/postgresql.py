@@ -36,21 +36,20 @@
 # =================================================================
 
 import logging
-
 import os
-from sqlalchemy import Text, cast, func, literal, literal_column, null, select
-from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
-from sqlalchemy.orm import Session
+
 from geoalchemy2 import Geometry
 from geoalchemy2.functions import (
     ST_AsGeoJSON,
     ST_FlipCoordinates,
     ST_Transform,
 )
-
 from pygeoapi.crs import get_crs, get_srid, get_transform_from_spec
 from pygeoapi.provider.base import ProviderQueryError
 from pygeoapi.provider.sql import PostgreSQLProvider
+from sqlalchemy import Text, cast, func, literal, literal_column, null, select
+from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from pygeoapi_plugins.formatter.json_ import GeoJSONFeature
 
