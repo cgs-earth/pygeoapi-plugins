@@ -89,7 +89,7 @@ def sitemap_dir(tmp_path):
 def provider(sitemap_dir):
     return FileSystemXMLProvider(
         {
-            'name': 'pygeoapi_plugins.provider.filesystem_xml.FileSystemXMLProvider',  # noqa
+            'name': 'pygeoapi_plugins.provider.filesystem_xml.FileSystemXMLProvider',
             'type': 'stac',
             'data': str(sitemap_dir),
             'file_types': ['.xml'],
