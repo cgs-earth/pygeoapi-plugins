@@ -17,6 +17,8 @@ classifiers = [
 ]
 
 dependencies = [
+    "boto3",
+    "fsspec",
     "geoalchemy",
     "geopandas",
     "numpy",
@@ -37,7 +39,15 @@ dependencies = [
 mvt-cache = "pygeoapi_plugins.cli:mvt_cache"
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "pre-commit"]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "pre-commit",
+    "boto3",
+    "moto[s3,server]",
+    "pygeoapi_plugins[s3]",
+]
+s3 = ["fsspec", "s3fs>=2024.1.0"]
 gdal = ["GDAL"]
 
 [project.urls]

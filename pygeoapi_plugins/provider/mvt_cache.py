@@ -29,7 +29,6 @@
 
 import logging
 
-import fsspec
 import functools
 from pathlib import Path
 from redis import Redis
@@ -383,6 +382,14 @@ class MVTPostgresS3(MVTCacheProvider):
 
         :returns: pygeoapi_plugins.provider.mvt_cache.MVTPostgresS3
         """
+        try:
+            import fsspec
+        except ImportError as e:
+            raise ImportError(
+                'MVTPostgresS3 requires the s3 extra: '
+                'pip install pygeoapi_plugins[s3]'
+            ) from e
+
         super().__init__(provider_def)
 
         self.bucket = provider_def['bucket']
