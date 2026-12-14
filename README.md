@@ -290,9 +290,9 @@ providers:
 
 ### MVT PostgreSQL with Caching
 
-There are two additional Postgres based MVT providers with caching of tiles to prevent significant server load
-on tile generation at low zoom levels. Both providers use the configuration option `disable_cache_at_z` to
-prevent storing tiles at high zoom levels if undesired.
+The Postgres MVT providers support caching of tiles tp prevent significant server load
+on tile generation at low zoom levels. The providers use the configuration option `disable_cache_at_z` to
+configure zoom level to stop caching tiles.
 
 #### Filesystem Cache
 
