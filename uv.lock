@@ -2000,8 +2000,6 @@ name = "pygeoapi-plugins"
 version = "0.7.dev0"
 source = { editable = "." }
 dependencies = [
-    { name = "boto3" },
-    { name = "fsspec" },
     { name = "geoalchemy" },
     { name = "geopandas" },
     { name = "numpy" },
@@ -2037,9 +2035,7 @@ s3 = [
 
 [package.metadata]
 requires-dist = [
-    { name = "boto3" },
     { name = "boto3", marker = "extra == 'dev'" },
-    { name = "fsspec" },
     { name = "fsspec", marker = "extra == 's3'" },
     { name = "gdal", marker = "extra == 'gdal'" },
     { name = "geoalchemy" },
