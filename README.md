@@ -290,9 +290,9 @@ providers:
 
 ### MVT PostgreSQL with Caching
 
-There are two additional Postgres based MVT providers with caching of tiles to prevent significant server load
-on tile generation at low zoom levels. Both providers use the configuration option `disable_cache_at_z` to
-prevent storing tiles at high zoom levels if undesired.
+The Postgres MVT providers support caching of tiles tp prevent significant server load
+on tile generation at low zoom levels. The providers use the configuration option `disable_cache_at_z` to
+configure zoom level to stop caching tiles.
 
 #### Filesystem Cache
 
@@ -334,6 +334,26 @@ providers:
     redis_host: ${REDIS_HOST} # Use REDIS_HOST from environment
     redis_port: ${REDIS_PORT} # Use REDIS_PORT from environment
 ```
+
+#### Caching empty tiles
+
+A tile with no features in it renders as an empty tile. By default, empty tiles are not cached, so every request for
+one queries PostgreSQL again. Set `cache_empty_tiles` to store them too, so that a request for an area without data
+is answered from the cache. This works with every cache provider.
+
+```yaml
+providers:
+  - type: tile
+    name: pygeoapi_plugins.provider.mvt_cache.MVTPostgresFilesystem
+    ...
+    cache_empty_tiles: true # Default is false
+```
+
+For sparse data, most tiles at higher zoom levels are empty, so this can add a large number of cache entries (empty
+files, in the filesystem cache). Keep `disable_cache_at_z` low enough to limit how many are stored.
+
+With `cache_empty_tiles` set, an empty first tile also counts as cached when pre-caching, so the collection is skipped
+on later runs.
 
 #### Pre-caching tiles
 
