@@ -36,21 +36,20 @@
 # =================================================================
 
 import logging
-
 import os
-from sqlalchemy import Text, cast, func, literal, literal_column, null, select
-from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
-from sqlalchemy.orm import Session
+
 from geoalchemy2 import Geometry
 from geoalchemy2.functions import (
     ST_AsGeoJSON,
     ST_FlipCoordinates,
     ST_Transform,
 )
-
 from pygeoapi.crs import get_crs, get_srid, get_transform_from_spec
 from pygeoapi.provider.base import ProviderQueryError
 from pygeoapi.provider.sql import PostgreSQLProvider
+from sqlalchemy import Text, cast, func, literal, literal_column, null, select
+from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from pygeoapi_plugins.formatter.json_ import GeoJSONFeature
 
@@ -96,11 +95,11 @@ class PseudoPostgreSQLProvider(PostgreSQLProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         filterq=None,
@@ -128,6 +127,10 @@ class PseudoPostgreSQLProvider(PostgreSQLProvider):
         :returns: GeoJSON FeatureCollection
         """
 
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         LOGGER.debug('Preparing filters')
         # Filter helpers return True when there is nothing to filter
         filters = [
@@ -255,11 +258,11 @@ class PostgreSQLGeoJSONProvider(PostgreSQLProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         filterq=None,
@@ -286,6 +289,10 @@ class PostgreSQLGeoJSONProvider(PostgreSQLProvider):
 
         :returns: GeoJSON FeatureCollection
         """
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         LOGGER.debug('Preparing filters')
         # Filter helpers return True when there is nothing to filter
         filters = [

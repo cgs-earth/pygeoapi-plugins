@@ -39,22 +39,21 @@
 # test database in Docker
 
 import os
+
 import pytest
-
-from pygeofilter.parsers.ecql import parse
-from sqlalchemy.engine import Connection
-from sqlalchemy.exc import ProgrammingError
-
 from pygeoapi.crs import create_crs_transform_spec
 from pygeoapi.provider.base import (
     ProviderItemNotFoundError,
     ProviderQueryError,
 )
 from pygeoapi.provider.sql import PostgreSQLProvider
+from pygeofilter.parsers.ecql import parse
+from sqlalchemy.engine import Connection
+from sqlalchemy.exc import ProgrammingError
 
 from pygeoapi_plugins.provider.postgresql import (
-    PseudoPostgreSQLProvider,
     PostgreSQLGeoJSONProvider,
+    PseudoPostgreSQLProvider,
 )
 
 PASSWORD = os.environ.get('POSTGRESQL_PASSWORD', 'postgres')
@@ -195,7 +194,7 @@ def test_query_with_config_properties(config, provider_class):
     result = provider.query()
     feature = result.get('features')[0]
     properties = feature.get('properties')
-    for property_name in properties.keys():
+    for property_name in properties:
         assert property_name in config['properties']
 
 
@@ -335,7 +334,7 @@ def test_get_with_config_properties(config, provider_class):
     assert provider.properties == properties_subset
     result = provider.get(80835483)
     properties = result.get('properties')
-    for property_name in properties.keys():
+    for property_name in properties:
         assert property_name in config['properties']
 
 
@@ -388,12 +387,14 @@ def test_get_not_existing_item_raise_exception(config, provider_class):
             [80835474, 80835483],
         ),
         (
-            'osm_id BETWEEN 80800000 AND 80900000 AND BBOX(foo_geom, 29, -2.8, 29.2, -2.9)',  # noqa
+            'osm_id BETWEEN 80800000 AND 80900000 AND BBOX(foo_geom, 29, -2.8, 29.2, -2.9)',
             [80827793, 80835470, 80835472, 80835483, 80835489],
         ),
         (
-            'osm_id BETWEEN 80800000 AND 80900000 AND '
-            'CROSSES(foo_geom,  LINESTRING(29.091 -2.731, 29.253 -2.845))',
+            (
+                'osm_id BETWEEN 80800000 AND 80900000 AND '
+                'CROSSES(foo_geom,  LINESTRING(29.091 -2.731, 29.253 -2.845))'
+            ),
             [80835470, 80835472, 80835489],
         ),
     ],

@@ -28,18 +28,17 @@
 # =================================================================
 
 import json
-from json.decoder import JSONDecodeError
-from requests import Session
-
 import logging
+from json.decoder import JSONDecodeError
 
+from pygeoapi.crs import crs_transform
 from pygeoapi.provider.base import (
     BaseProvider,
     ProviderConnectionError,
     ProviderItemNotFoundError,
     ProviderQueryError,
 )
-from pygeoapi.crs import crs_transform
+from requests import Session
 
 LOGGER = logging.getLogger(__name__)
 
@@ -75,9 +74,11 @@ class CKANProvider(BaseProvider):
             params = {}
 
             if self.properties:
-                self.properties = set(self.properties) | set(
-                    [self.id_field, self.x_field, self.y_field]
-                )
+                self.properties = set(self.properties) | {
+                    self.id_field,
+                    self.x_field,
+                    self.y_field,
+                }
                 params['fields'] = ','.join(self.properties)
 
             r = self._get_response(self.data)
@@ -91,11 +92,11 @@ class CKANProvider(BaseProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         **kwargs,
@@ -117,6 +118,10 @@ class CKANProvider(BaseProvider):
         :returns: dict of GeoJSON FeatureCollection
         """
 
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         return self._load(
             offset,
             limit,
@@ -155,11 +160,11 @@ class CKANProvider(BaseProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
     ):
@@ -181,6 +186,10 @@ class CKANProvider(BaseProvider):
         """
 
         # Default feature collection and request parameters
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         fc = {'type': 'FeatureCollection', 'features': []}
 
         params = {'offset': offset, 'limit': limit}
@@ -244,7 +253,7 @@ class CKANProvider(BaseProvider):
 
         return fc
 
-    def _get_response(self, url, params={}):
+    def _get_response(self, url, params=None):
         """
         Private function: Get CKAN response
 
@@ -253,6 +262,7 @@ class CKANProvider(BaseProvider):
 
         :returns: STA response
         """
+        params = params or {}
         params.update({'resource_id': self.resource_id})
 
         r = self.http.get(url, params=params)
@@ -315,7 +325,7 @@ class CKANProvider(BaseProvider):
 
         return ','.join(ret)
 
-    def _make_where(self, properties, bbox=[]):
+    def _make_where(self, properties, bbox=None):
         """
         Private function: Make CKAN filter from query properties
 
@@ -325,6 +335,7 @@ class CKANProvider(BaseProvider):
         :returns: CKAN query `where` clause
         """
 
+        bbox = bbox or []
         p = {}
 
         if properties:

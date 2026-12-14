@@ -27,18 +27,17 @@
 #
 # =================================================================
 
-from SPARQLWrapper import SPARQLWrapper, JSON
 import json
 import logging
 
 from pygeoapi.plugin import load_plugin
 from pygeoapi.provider.base import (
-    ProviderQueryError,
-    ProviderNoDataError,
     BaseProvider,
+    ProviderNoDataError,
+    ProviderQueryError,
 )
 from pygeoapi.util import is_url
-
+from SPARQLWrapper import JSON, SPARQLWrapper
 
 LOGGER = logging.getLogger(__name__)
 
@@ -151,11 +150,11 @@ class SPARQLProvider(BaseProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         **kwargs,
@@ -176,6 +175,10 @@ class SPARQLProvider(BaseProvider):
 
         :returns: dict of GeoJSON FeatureCollection
         """
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         content = self.p.query(
             offset,
             limit,
@@ -310,7 +313,7 @@ class SPARQLProvider(BaseProvider):
 
             # If this is a new subject, initialize its entry in the result dict
             if _id not in ret:
-                ret[_id] = {k: [] for k in v.keys()}
+                ret[_id] = {k: [] for k in v}
 
             # Iterate over each property-value pair for this binding
             for k, v_ in v.items():
@@ -374,9 +377,7 @@ class SPARQLProvider(BaseProvider):
         _where = _WHERE.format(
             alias=self.alias, value=value, where=where, filter=filter
         )
-        querystring = ''.join(
-            [prefix, select, _where, self.groupby, self.limit]
-        )
+        querystring = f'{prefix}{select}{_where}{self.groupby}{self.limit}'
 
         LOGGER.debug(f'SPARQL query: {querystring}')
 
@@ -398,7 +399,7 @@ class SPARQLProvider(BaseProvider):
             LOGGER.debug('Received SPARQL results')
         except Exception as err:
             LOGGER.error(f'Error in SPARQL query: {err}')
-            raise ProviderQueryError(err)
+            raise ProviderQueryError(err) from err
 
         return results
 

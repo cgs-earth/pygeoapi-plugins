@@ -28,18 +28,18 @@
 # =================================================================
 
 import os
-import pytest
+from tempfile import TemporaryDirectory
+
 import boto3
+import pytest
 from moto.server import ThreadedMotoServer
 
-from tempfile import TemporaryDirectory
 from pygeoapi_plugins.provider.mvt_cache import (
-    MVTPostgresFilesystem,
     MVTPostgresCache,
+    MVTPostgresFilesystem,
     MVTPostgresRedis,
     MVTPostgresS3,
 )
-
 
 PASSWORD = os.environ.get('POSTGRESQL_PASSWORD', 'postgres')
 SERVER_URL = 'http://localhost'

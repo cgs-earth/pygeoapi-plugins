@@ -27,7 +27,6 @@
 #
 # =================================================================
 
-import io
 import logging
 import os
 import xml.etree.ElementTree as ET
@@ -113,7 +112,7 @@ class FileSystemXMLProvider(FileSystemProvider):
             raise ProviderNotFoundError(msg)
 
         if resource_type == 'raw_file':
-            with io.open(data_path, 'rb') as fh:
+            with open(data_path, 'rb') as fh:
                 return fh.read()
 
         elif resource_type == 'directory':

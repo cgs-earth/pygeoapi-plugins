@@ -30,8 +30,8 @@
 import io
 import logging
 
-from pygeoapi.formatter.base import BaseFormatter
 from pygeoapi.crs import DEFAULT_CRS, get_crs
+from pygeoapi.formatter.base import BaseFormatter
 
 from pygeoapi_plugins.formatter.geodataframe import from_features
 
@@ -63,7 +63,9 @@ class ParquetFormatter(BaseFormatter):
             'write_covering_bbox', False
         )
 
-    def write(self, options: dict = {}, data: dict | None = {}) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in Parquet format
 
@@ -73,13 +75,14 @@ class ParquetFormatter(BaseFormatter):
         :returns: string representation of format
         """
 
+        options = options or {}
         format_conditions = [
             data is None,
             isinstance(data, dict) and not data.get('features'),
         ]
         if any(format_conditions):
             LOGGER.warning('No features to write to Parquet')
-            return str()
+            return ''
 
         content_crs = options.get('content_crs') or DEFAULT_CRS
         crs = get_crs(content_crs)

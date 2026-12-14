@@ -27,14 +27,14 @@
 #
 # =================================================================
 
+import io
+import logging
 import os
 import tempfile
 import zipfile
-import io
-import logging
 
-from pygeoapi.formatter.base import BaseFormatter
 from pygeoapi.crs import DEFAULT_CRS
+from pygeoapi.formatter.base import BaseFormatter
 
 from pygeoapi_plugins.formatter.geodataframe import from_features
 
@@ -59,7 +59,9 @@ class ShapefileFormatter(BaseFormatter):
         self.f = 'shp'
         self.extension = 'zip'
 
-    def write(self, options: dict = {}, data: dict | None = {}) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in Zipped Shapefile format
 
@@ -69,13 +71,14 @@ class ShapefileFormatter(BaseFormatter):
         :returns: string representation of format
         """
 
+        options = options or {}
         format_conditions = [
             data is None,
             isinstance(data, dict) and not data.get('features'),
         ]
         if any(format_conditions):
             LOGGER.warning('No features to write to Shapefile')
-            return str()
+            return ''
 
         dataset = options.get('dataset', 'data')
         content_crs = options.get('content_crs') or DEFAULT_CRS
@@ -106,7 +109,10 @@ class BaseShapeFormatter(BaseFormatter):
     """Base Shape formatter"""
 
     def _write(
-        self, driver: str, options: dict = {}, data: dict | None = {}
+        self,
+        driver: str,
+        options: dict | None = None,
+        data: dict | None = None,
     ) -> str:
         """
         Generate data in driver format
@@ -118,13 +124,14 @@ class BaseShapeFormatter(BaseFormatter):
         :returns: string representation of format
         """
 
+        options = options or {}
         format_conditions = [
             data is None,
             isinstance(data, dict) and not data.get('features'),
         ]
         if any(format_conditions):
             LOGGER.warning(f'No features to write to {driver}')
-            return str()
+            return ''
 
         output = io.BytesIO()
         content_crs = options.get('content_crs') or DEFAULT_CRS
@@ -135,7 +142,7 @@ class BaseShapeFormatter(BaseFormatter):
             gdf.to_file(output, driver=driver)
         except ValueError:
             LOGGER.info('No features to write')
-            return str()
+            return ''
 
         return output.getvalue()
 
@@ -158,7 +165,9 @@ class KMLFormatter(BaseShapeFormatter):
         self.mimetype = 'application/vnd.google-earth.kml+xml'
         self.extension = 'kml'
 
-    def write(self, options: dict = {}, data: dict | None = {}) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in KML format
         """
@@ -186,7 +195,9 @@ class GPKGFormatter(BaseShapeFormatter):
         self.mimetype = 'application/geopackage+sqlite3'
         self.extension = 'gpkg'
 
-    def write(self, options: dict = {}, data: dict = None) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in GPKG format
         """
@@ -214,7 +225,9 @@ class PGDUMPFormatter(BaseShapeFormatter):
         self.mimetype = 'application/sql'
         self.extension = 'sql'
 
-    def write(self, options: dict = {}, data: dict = None) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in PGDUMP format
         """
