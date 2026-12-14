@@ -59,7 +59,9 @@ class ShapefileFormatter(BaseFormatter):
         self.f = 'shp'
         self.extension = 'zip'
 
-    def write(self, options: dict = {}, data: dict | None = {}) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in Zipped Shapefile format
 
@@ -69,6 +71,7 @@ class ShapefileFormatter(BaseFormatter):
         :returns: string representation of format
         """
 
+        options = options or {}
         format_conditions = [
             data is None,
             isinstance(data, dict) and not data.get('features'),
@@ -106,7 +109,10 @@ class BaseShapeFormatter(BaseFormatter):
     """Base Shape formatter"""
 
     def _write(
-        self, driver: str, options: dict = {}, data: dict | None = {}
+        self,
+        driver: str,
+        options: dict | None = None,
+        data: dict | None = None,
     ) -> str:
         """
         Generate data in driver format
@@ -118,6 +124,7 @@ class BaseShapeFormatter(BaseFormatter):
         :returns: string representation of format
         """
 
+        options = options or {}
         format_conditions = [
             data is None,
             isinstance(data, dict) and not data.get('features'),
@@ -158,7 +165,9 @@ class KMLFormatter(BaseShapeFormatter):
         self.mimetype = 'application/vnd.google-earth.kml+xml'
         self.extension = 'kml'
 
-    def write(self, options: dict = {}, data: dict | None = {}) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in KML format
         """
@@ -186,7 +195,9 @@ class GPKGFormatter(BaseShapeFormatter):
         self.mimetype = 'application/geopackage+sqlite3'
         self.extension = 'gpkg'
 
-    def write(self, options: dict = {}, data: dict = None) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in GPKG format
         """
@@ -214,7 +225,9 @@ class PGDUMPFormatter(BaseShapeFormatter):
         self.mimetype = 'application/sql'
         self.extension = 'sql'
 
-    def write(self, options: dict = {}, data: dict = None) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in PGDUMP format
         """

@@ -71,7 +71,9 @@ class XMLFormatter(BaseFormatter):
 
         self.uri_field = formatter_def.get('uri_field')
 
-    def write(self, options: dict = {}, data: dict = None) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in XML format
 

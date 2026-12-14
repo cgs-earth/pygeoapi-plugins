@@ -317,11 +317,11 @@ class GeoPandasProvider(BaseProvider):
         limit=10,
         resulttype: Literal['results', 'hits'] = 'results',
         identifier=None,
-        bbox: list[float] = [],
+        bbox: list[float] | None = None,
         datetime_: str | None = None,
-        properties: list[tuple[str, str]] = [],
-        select_properties=[],
-        sortby: list[SortDict] = [],
+        properties: list[tuple[str, str]] | None = None,
+        select_properties=None,
+        sortby: list[SortDict] | None = None,
         skip_geometry=False,
         q=None,
         **kwargs,
@@ -343,6 +343,10 @@ class GeoPandasProvider(BaseProvider):
         :returns: dict of GeoJSON FeatureCollection
         """
 
+        sortby = sortby or []
+        select_properties = select_properties or []
+        properties = properties or []
+        bbox = bbox or []
         if q is not None:
             raise NotImplementedError(
                 'q not implemented for GeoPandasProvider'

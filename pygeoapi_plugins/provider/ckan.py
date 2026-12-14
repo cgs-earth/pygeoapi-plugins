@@ -90,11 +90,11 @@ class CKANProvider(BaseProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         **kwargs,
@@ -116,6 +116,10 @@ class CKANProvider(BaseProvider):
         :returns: dict of GeoJSON FeatureCollection
         """
 
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         return self._load(
             offset,
             limit,
@@ -154,11 +158,11 @@ class CKANProvider(BaseProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
     ):
@@ -180,6 +184,10 @@ class CKANProvider(BaseProvider):
         """
 
         # Default feature collection and request parameters
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         fc = {'type': 'FeatureCollection', 'features': []}
 
         params = {'offset': offset, 'limit': limit}
@@ -243,7 +251,7 @@ class CKANProvider(BaseProvider):
 
         return fc
 
-    def _get_response(self, url, params={}):
+    def _get_response(self, url, params=None):
         """
         Private function: Get CKAN response
 
@@ -252,6 +260,7 @@ class CKANProvider(BaseProvider):
 
         :returns: STA response
         """
+        params = params or {}
         params.update({'resource_id': self.resource_id})
 
         r = self.http.get(url, params=params)
@@ -314,7 +323,7 @@ class CKANProvider(BaseProvider):
 
         return ','.join(ret)
 
-    def _make_where(self, properties, bbox=[]):
+    def _make_where(self, properties, bbox=None):
         """
         Private function: Make CKAN filter from query properties
 
@@ -324,6 +333,7 @@ class CKANProvider(BaseProvider):
         :returns: CKAN query `where` clause
         """
 
+        bbox = bbox or []
         p = {}
 
         if properties:

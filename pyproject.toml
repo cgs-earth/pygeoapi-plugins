@@ -64,6 +64,10 @@ packages = ["pygeoapi_plugins"]
 [tool.hatch.metadata]
 allow-direct-references = true
 
+[tool.uv]
+# Lower bounds for packages that are only indirect dependencies
+constraint-dependencies = ["virtualenv>=21.14.9"]
+
 [tool.pytest.ini_options]
 addopts = "--cov=pygeoapi_plugins --cov-report="
 

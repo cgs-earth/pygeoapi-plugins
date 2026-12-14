@@ -150,11 +150,11 @@ class SPARQLProvider(BaseProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         **kwargs,
@@ -175,6 +175,10 @@ class SPARQLProvider(BaseProvider):
 
         :returns: dict of GeoJSON FeatureCollection
         """
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         content = self.p.query(
             offset,
             limit,

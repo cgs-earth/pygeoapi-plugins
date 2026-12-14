@@ -63,7 +63,9 @@ class ParquetFormatter(BaseFormatter):
             'write_covering_bbox', False
         )
 
-    def write(self, options: dict = {}, data: dict | None = {}) -> str:
+    def write(
+        self, options: dict | None = None, data: dict | None = None
+    ) -> str:
         """
         Generate data in Parquet format
 
@@ -73,6 +75,7 @@ class ParquetFormatter(BaseFormatter):
         :returns: string representation of format
         """
 
+        options = options or {}
         format_conditions = [
             data is None,
             isinstance(data, dict) and not data.get('features'),

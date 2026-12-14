@@ -95,11 +95,11 @@ class PseudoPostgreSQLProvider(PostgreSQLProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         filterq=None,
@@ -127,6 +127,10 @@ class PseudoPostgreSQLProvider(PostgreSQLProvider):
         :returns: GeoJSON FeatureCollection
         """
 
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         LOGGER.debug('Preparing filters')
         # Filter helpers return True when there is nothing to filter
         filters = [
@@ -254,11 +258,11 @@ class PostgreSQLGeoJSONProvider(PostgreSQLProvider):
         offset=0,
         limit=10,
         resulttype='results',
-        bbox=[],
+        bbox=None,
         datetime_=None,
-        properties=[],
-        sortby=[],
-        select_properties=[],
+        properties=None,
+        sortby=None,
+        select_properties=None,
         skip_geometry=False,
         q=None,
         filterq=None,
@@ -285,6 +289,10 @@ class PostgreSQLGeoJSONProvider(PostgreSQLProvider):
 
         :returns: GeoJSON FeatureCollection
         """
+        select_properties = select_properties or []
+        sortby = sortby or []
+        properties = properties or []
+        bbox = bbox or []
         LOGGER.debug('Preparing filters')
         # Filter helpers return True when there is nothing to filter
         filters = [
