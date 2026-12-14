@@ -231,11 +231,11 @@ class GeoPandasProvider(BaseProvider):
         except FileNotFoundError as ex:
             raise ProviderNoDataError(
                 f'Tried to read GeoDataFrame: {ex} but it does not exist'
-            )
+            ) from ex
         except Exception as ex:
             raise ProviderInvalidDataError(
                 f'Failed to read GeoDataFrame: {ex}'
-            )
+            ) from ex
 
         # These fields should not be returned in the property list for a query
         self._exclude_from_fields: list[str] = []
@@ -407,10 +407,7 @@ class GeoPandasProvider(BaseProvider):
                         )
                     )
 
-            sort_directions = [
-                True if sort_key['order'] == '+' else False
-                for sort_key in sortby
-            ]
+            sort_directions = [sort_key['order'] == '+' for sort_key in sortby]
 
             df = df.sort_values(by=sort_keys, ascending=sort_directions)
 
@@ -454,9 +451,10 @@ class GeoPandasProvider(BaseProvider):
                 # If no properties are specified to filter by, we have a no-op filter
                 KEEP_ALL = len(properties_to_keep) == 0
 
-                if KEEP_ALL or key in properties_to_keep:
-                    if key not in self._exclude_from_properties:
-                        feature['properties'][key] = value
+                if (
+                    KEEP_ALL or key in properties_to_keep
+                ) and key not in self._exclude_from_properties:
+                    feature['properties'][key] = value
 
             if identifier and feature[self.id_field] == identifier:
                 found = True
@@ -570,8 +568,8 @@ class GeoPandasProvider(BaseProvider):
         try:
             self.gdf = self.gdf[self.gdf[self.id_field] != identifier]
             return True
-        except Exception as e:
-            LOGGER.error(e)
+        except Exception:
+            LOGGER.exception(f'Failed to delete item {identifier}')
             return False
 
     def __repr__(self):

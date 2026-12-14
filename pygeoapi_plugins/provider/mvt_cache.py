@@ -300,8 +300,7 @@ class MVTPostgresRedis(MVTCacheProvider):
         return True
 
     def _get_tile_key(self, layer, tileset, z, y, x, format_):
-        z, y, x = map(str, [z, y, x])
-        return '.'.join([layer, tileset, z, y, x, format_])
+        return f'{layer}.{tileset}.{z}.{y}.{x}.{format_}'
 
 
 class MVTPostgresCache(MVTCacheProvider):
@@ -364,8 +363,8 @@ class MVTPostgresCache(MVTCacheProvider):
                     session.execute(query)
                     session.commit()
                     LOGGER.debug(f'Saved tile {tileset}/{z}/{x}/{y} to cache')
-                except Exception as e:
-                    LOGGER.error(f'Error while saving tile to cache: {e}')
+                except Exception:
+                    LOGGER.exception('Error while saving tile to cache')
                     return False
 
         return True
@@ -430,8 +429,8 @@ class MVTPostgresS3(MVTCacheProvider):
             try:
                 with self.fs.open(path, 'wb') as fh:
                     fh.write(tile)
-            except Exception as e:
-                LOGGER.error(f'Error while writing tile: {e}')
+            except Exception:
+                LOGGER.exception('Error while writing tile')
                 return False
         return True
 

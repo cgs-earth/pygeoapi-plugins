@@ -238,16 +238,15 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
         tiles_url = url_join(service_url, '{z}/{y}/{x}?f=mvt')
         tilejson_url = url_join(service_url, 'metadata?f=tilejson')
 
-        metadata = dict()
-        metadata['tilejson'] = '3.0.0'
-        metadata['tiles'] = [tiles_url]
-        if title:
-            metadata['name'] = title
-        if description:
-            metadata['description'] = description
-        metadata['tilejson_url'] = tilejson_url
-        metadata['minzoom'] = self.min_zoom
-        metadata['maxzoom'] = self.max_zoom
+        metadata = {
+            'tilejson': '3.0.0',
+            'tiles': [tiles_url],
+            'name': title,
+            'description': description,
+            'tilejson_url': tilejson_url,
+            'minzoom': self.min_zoom,
+            'maxzoom': self.max_zoom,
+        }
 
         # TileJSON bounds are in WGS84 longitude and latitude
         geom_column = getattr(self.table_model, self.geom)

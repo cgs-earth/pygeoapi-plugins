@@ -74,9 +74,11 @@ class CKANProvider(BaseProvider):
             params = {}
 
             if self.properties:
-                self.properties = set(self.properties) | set(
-                    [self.id_field, self.x_field, self.y_field]
-                )
+                self.properties = set(self.properties) | {
+                    self.id_field,
+                    self.x_field,
+                    self.y_field,
+                }
                 params['fields'] = ','.join(self.properties)
 
             r = self._get_response(self.data)
