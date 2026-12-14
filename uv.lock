@@ -2003,7 +2003,7 @@ wheels = [
 
 [[package]]
 name = "pygeoapi-plugins"
-version = "0.7.0"
+version = "0.8.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "geoalchemy" },
