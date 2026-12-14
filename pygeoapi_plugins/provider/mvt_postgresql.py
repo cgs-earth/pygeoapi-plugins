@@ -36,6 +36,7 @@ from geoalchemy2.functions import (
     ST_AsMVTGeom,
     ST_AsMVT,
     ST_Extent,
+    ST_Force2D,
     ST_Simplify,
     ST_SimplifyVW,
     ST_SimplifyPreserveTopology,
@@ -346,9 +347,10 @@ class MVTPostgreSQLProvider_(MVTPostgreSQLProvider):
             geom_column = ST_Transform(geom_column, envelope_srid)
 
         # Build the query
+        mvtgeom = ST_AsMVTGeom(ST_Force2D(geom_column), envelope)
         query = select(
             feature_id.label('id'),
-            ST_AsMVTGeom(geom_column, envelope).label('mvtgeom'),
+            mvtgeom.label('mvtgeom'),
             *self.fields.values(),
         ).filter(*filters)
 

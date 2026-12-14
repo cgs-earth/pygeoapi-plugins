@@ -29,12 +29,15 @@
 
 import os
 import pytest
+import boto3
+from moto.server import ThreadedMotoServer
 
 from tempfile import TemporaryDirectory
 from pygeoapi_plugins.provider.mvt_cache import (
     MVTPostgresFilesystem,
     MVTPostgresCache,
     MVTPostgresRedis,
+    MVTPostgresS3,
 )
 
 
@@ -221,3 +224,84 @@ def test_redis_cache(config):
         )
     finally:
         p.db.delete(key)
+
+
+@pytest.fixture()
+def s3_config(config):
+    # s3fs uses aiobotocore, which moto's in-process mock_aws() does not
+    # intercept, so run moto as a local server and point s3fs at it
+    server = ThreadedMotoServer(port=0)
+    server.start()
+    host, port = server.get_host_and_port()
+    endpoint_url = f'http://{host}:{port}'
+    options = {
+        'key': 'fake-key',
+        'secret': 'fake-secret',
+        'endpoint_url': endpoint_url,
+        'client_kwargs': {'region_name': 'us-east-1'},
+        'skip_instance_cache': True,
+    }
+    boto3.client(
+        's3',
+        endpoint_url=endpoint_url,
+        region_name='us-east-1',
+        aws_access_key_id=options['key'],
+        aws_secret_access_key=options['secret'],
+    ).create_bucket(Bucket='test-bucket')
+
+    config['bucket'] = 'test-bucket'
+    config['s3_options'] = options
+    yield config
+    server.stop()
+
+
+def test_s3_miss_cache_disable_at_z(s3_config):
+    p = MVTPostgresS3(s3_config)
+    assert (
+        p.get_tiles_from_cache(
+            tileset=TILESET,
+            z=Z,
+            x=X,
+            y=Y,
+        )
+        is None
+    )
+
+    tile = p.get_tiles(tileset=TILESET, z=Z, x=X, y=Y)
+
+    assert (
+        p.get_tiles_from_cache(
+            tileset=TILESET,
+            z=Z,
+            x=X,
+            y=Y,
+        )
+        != tile
+    )
+
+
+def test_s3_disable_at_z(s3_config):
+    s3_config['disable_cache_at_z'] = 14
+
+    p = MVTPostgresS3(s3_config)
+    assert (
+        p.get_tiles_from_cache(
+            tileset=TILESET,
+            z=Z,
+            x=X,
+            y=Y,
+        )
+        is None
+    )
+
+    tile = p.get_tiles(tileset=TILESET, z=Z, x=X, y=Y)
+
+    assert (
+        p.get_tiles_from_cache(
+            tileset=TILESET,
+            z=Z,
+            x=X,
+            y=Y,
+        )
+        == tile
+    )

@@ -52,14 +52,12 @@ jobs:
         run: |
           uv run pytest
       - name: Coverage report 📊
-        if: ${{ !cancelled() }}
         run: |
           uv run coverage report
           uv run coverage xml
           echo '## Coverage' >> $GITHUB_STEP_SUMMARY
           uv run coverage report --format=markdown >> $GITHUB_STEP_SUMMARY
       - name: Upload coverage report
-        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: coverage
