@@ -31,6 +31,9 @@ import pytest
 
 from pygeoapi_plugins.provider.sparql import SPARQLProvider
 
+# Replay the responses recorded in tests/data/sparql; see conftest.py
+pytestmark = pytest.mark.usefixtures('sparql_recordings')
+
 
 @pytest.fixture()
 def config():
@@ -282,3 +285,24 @@ def test_sparql_with_limit(mainstem_config):
     feature = p.get('381404')
 
     assert len(feature['properties']['datasets']) == unlimited
+
+
+@pytest.mark.network
+def test_live_dbpedia(config):
+    feature = SPARQLProvider(config).get('0')
+
+    assert feature['properties']['city'] == 'Berlin'
+    assert (
+        feature['properties']['country']
+        == 'http://dbpedia.org/resource/Germany'
+    )
+
+
+@pytest.mark.network
+def test_live_geoconnex(mainstem_config):
+    mainstem_config['sparql_query']['limit'] = 5
+    feature = SPARQLProvider(mainstem_config).get('381404')
+
+    datasets = feature['properties']['datasets']
+    assert 0 < len(datasets) <= 5
+    assert all('monitoringLocation' in dataset for dataset in datasets)

@@ -1,0 +1,30 @@
+{
+  "endpoint": "https://dbpedia.org/sparql",
+  "query": "\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX dc: <http://purl.org/dc/elements/1.1/>\nPREFIX : <http://dbpedia.org/resource/>\nPREFIX dbpedia2: <http://dbpedia.org/property/>\nPREFIX dbpedia: <http://dbpedia.org/>\nPREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT DISTINCT *\n\nWHERE {\n    VALUES ?subject { <http://dbpedia.org/resource/Berlin> }\n    ?subject <http://dbpedia.org/ontology/country> ?country .\n ?subject dbpedia2:leaderName ?leader .\n\n    FILTER (isIRI(?leader) || (isLiteral(?leader) && (lang(?leader) != \"\" || !bound(datatype(?leader)) || datatype(?leader) = xsd:string)))\n}\n",
+  "response": {
+    "head": {
+      "link": [],
+      "vars": ["subject", "country", "leader"]
+    },
+    "results": {
+      "distinct": false,
+      "ordered": true,
+      "bindings": [
+        {
+          "subject": {
+            "type": "uri",
+            "value": "http://dbpedia.org/resource/Berlin"
+          },
+          "country": {
+            "type": "uri",
+            "value": "http://dbpedia.org/resource/Germany"
+          },
+          "leader": {
+            "type": "uri",
+            "value": "http://dbpedia.org/resource/Kai_Wegner"
+          }
+        }
+      ]
+    }
+  }
+}

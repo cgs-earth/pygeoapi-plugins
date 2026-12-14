@@ -1,0 +1,67 @@
+{
+  "endpoint": "https://graph.geoconnex.us",
+  "query": "PREFIX schema: <https://schema.org/> PREFIX gsp: <http://www.opengis.net/ont/geosparql#> PREFIX hyf: <https://www.opengis.net/def/schema/hy_features/hyf/>\nSELECT DISTINCT ?mainstem ?datasets\n\nWHERE {\n    VALUES ?mainstem { <https://geoconnex.us/ref/mainstems/381404> }\n    ?monitoringLocation hyf:HydroLocationType ?type .\n ?monitoringLocation hyf:referencedPosition/hyf:HY_IndirectPosition/hyf:linearElement ?mainstem .\n ?monitoringLocation schema:subjectOf ?dataset .\n ?monitoringLocation gsp:hasGeometry/gsp:asWKT ?wkt .\n ?dataset schema:variableMeasured ?var .\n ?dataset schema:url ?url .\n ?dataset schema:distribution ?distribution .\n ?dataset schema:description ?datasetDescription .\n ?dataset schema:temporalCoverage ?temporalCoverage .\n ?dataset schema:name ?siteName .\n ?var schema:name ?variableMeasured .\n ?var schema:unitText ?variableUnit .\n ?var schema:measurementTechnique ?measurementTechnique .\n ?distribution schema:name ?distributionName .\n ?distribution schema:contentUrl ?distributionURL .\n ?distribution schema:encodingFormat ?distributionFormat .\n\n    \n                BIND(\n                    CONCAT(\n                        '{',\n                        '\"monitoringLocation\":\"', STR(?monitoringLocation),\n                        '\",\"siteName\":\"', STR(?siteName),\n                        '\",\"datasetDescription\":\"', STR(?datasetDescription),\n                        '\",\"type\":\"', STR(?type),\n                        '\",\"url\":\"', STR(?url),\n                        '\",\"variableMeasured\":\"', STR(?variableMeasured),\n                        '\",\"variableUnit\":\"', STR(?variableUnit),\n                        '\",\"measurementTechnique\":\"', STR(?measurementTechnique),\n                        '\",\"temporalCoverage\":\"', STR(?temporalCoverage),\n                        '\",\"distributionName\":\"', STR(?distributionName),\n                        '\",\"distributionURL\":\"', STR(?distributionURL),\n                        '\",\"distributionFormat\":\"', STR(?distributionFormat),\n                        '\",\"wkt\":\"', STR(?wkt),\n                        '\"}'\n                    ) AS ?datasets\n                )\n                \n}\nLIMIT 5",
+  "response": {
+    "head": {
+      "vars": ["mainstem", "datasets"]
+    },
+    "results": {
+      "bindings": [
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06726000\",\"siteName\":\"06726000\",\"datasetDescription\":\"Discharge at NORTH BOULDER CREEK AT SILVER LAKE, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/516727b71cca42929786ea16329615ec\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1913-08-01T00:00:00/1932-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06726000&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.575556 40.027764)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06726500\",\"siteName\":\"06726500\",\"datasetDescription\":\"Discharge at NORTH BOULDER CREEK NEAR NEDERLAND, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/52980c198c154f2db29ded68023d1500\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1929-06-19T00:00:00/1931-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06726500&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.496386 39.987765)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06727000\",\"siteName\":\"06727000\",\"datasetDescription\":\"Discharge at BOULDER CREEK NEAR ORODELL, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/27e8516cd68d446f8476e306e8f8afdc\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1906-10-01T00:00:00/1995-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06727000&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.330825 40.006375)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06727000\",\"siteName\":\"06727000\",\"datasetDescription\":\"Discharge at BOULDER CREEK NEAR ORODELL, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/923c44a3d50440caba18d80f828fde58\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1988-12-21T07:00:00/1993-08-18T05:45:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?monitoring_location_id=USGS-06727000&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.330825 40.006375)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06728350\",\"siteName\":\"06728350\",\"datasetDescription\":\"Precipitation at GOOSE CREEK AT BOULDER, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/143dd25f03eb4a3c96e06902f750cb19\",\"variableMeasured\":\"Precipitation\",\"variableUnit\":\"in\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1970-10-01T00:00:00/1979-12-31T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06728350&parameter_code=00045&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.272490 40.026375)\"}"
+          }
+        }
+      ]
+    },
+    "meta": {
+      "query-time-ms": 1267,
+      "result-size-total": 5
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "endpoint": "https://graph.geoconnex.us",
+  "query": "PREFIX schema: <https://schema.org/> PREFIX gsp: <http://www.opengis.net/ont/geosparql#> PREFIX hyf: <https://www.opengis.net/def/schema/hy_features/hyf/>\nSELECT DISTINCT ?mainstem ?datasets\n\nWHERE {\n    VALUES ?mainstem { <https://geoconnex.us/ref/mainstems/381404> }\n    ?monitoringLocation hyf:HydroLocationType ?type .\n ?monitoringLocation hyf:referencedPosition/hyf:HY_IndirectPosition/hyf:linearElement ?mainstem .\n ?monitoringLocation schema:subjectOf ?dataset .\n ?monitoringLocation gsp:hasGeometry/gsp:asWKT ?wkt .\n ?dataset schema:variableMeasured ?var .\n ?dataset schema:url ?url .\n ?dataset schema:distribution ?distribution .\n ?dataset schema:description ?datasetDescription .\n ?dataset schema:temporalCoverage ?temporalCoverage .\n ?dataset schema:name ?siteName .\n ?var schema:name ?variableMeasured .\n ?var schema:unitText ?variableUnit .\n ?var schema:measurementTechnique ?measurementTechnique .\n ?distribution schema:name ?distributionName .\n ?distribution schema:contentUrl ?distributionURL .\n ?distribution schema:encodingFormat ?distributionFormat .\n\n    \n                BIND(\n                    CONCAT(\n                        '{',\n                        '\"monitoringLocation\":\"', STR(?monitoringLocation),\n                        '\",\"siteName\":\"', STR(?siteName),\n                        '\",\"datasetDescription\":\"', STR(?datasetDescription),\n                        '\",\"type\":\"', STR(?type),\n                        '\",\"url\":\"', STR(?url),\n                        '\",\"variableMeasured\":\"', STR(?variableMeasured),\n                        '\",\"variableUnit\":\"', STR(?variableUnit),\n                        '\",\"measurementTechnique\":\"', STR(?measurementTechnique),\n                        '\",\"temporalCoverage\":\"', STR(?temporalCoverage),\n                        '\",\"distributionName\":\"', STR(?distributionName),\n                        '\",\"distributionURL\":\"', STR(?distributionURL),\n                        '\",\"distributionFormat\":\"', STR(?distributionFormat),\n                        '\",\"wkt\":\"', STR(?wkt),\n                        '\"}'\n                    ) AS ?datasets\n                )\n                \n}\n",
+  "response": {
+    "head": {
+      "vars": ["mainstem", "datasets"]
+    },
+    "results": {
+      "bindings": [
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06726000\",\"siteName\":\"06726000\",\"datasetDescription\":\"Discharge at NORTH BOULDER CREEK AT SILVER LAKE, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/516727b71cca42929786ea16329615ec\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1913-08-01T00:00:00/1932-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06726000&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.575556 40.027764)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06726500\",\"siteName\":\"06726500\",\"datasetDescription\":\"Discharge at NORTH BOULDER CREEK NEAR NEDERLAND, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/52980c198c154f2db29ded68023d1500\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1929-06-19T00:00:00/1931-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06726500&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.496386 39.987765)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06727000\",\"siteName\":\"06727000\",\"datasetDescription\":\"Discharge at BOULDER CREEK NEAR ORODELL, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/27e8516cd68d446f8476e306e8f8afdc\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1906-10-01T00:00:00/1995-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06727000&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.330825 40.006375)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06727000\",\"siteName\":\"06727000\",\"datasetDescription\":\"Discharge at BOULDER CREEK NEAR ORODELL, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/923c44a3d50440caba18d80f828fde58\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1988-12-21T07:00:00/1993-08-18T05:45:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?monitoring_location_id=USGS-06727000&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.330825 40.006375)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06728350\",\"siteName\":\"06728350\",\"datasetDescription\":\"Precipitation at GOOSE CREEK AT BOULDER, CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/143dd25f03eb4a3c96e06902f750cb19\",\"variableMeasured\":\"Precipitation\",\"variableUnit\":\"in\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1970-10-01T00:00:00/1979-12-31T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06728350&parameter_code=00045&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.272490 40.026375)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06730200\",\"siteName\":\"06730200\",\"datasetDescription\":\"Discharge at BOULDER CREEK AT NORTH 75TH ST. NEAR BOULDER, CO\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/a36b95ef8f7140a3828b4e7c376bc4b5\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1987-09-17T06:00:00/2026-04-28T08:15:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?monitoring_location_id=USGS-06730200&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.178333 40.051667)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06730200\",\"siteName\":\"06730200\",\"datasetDescription\":\"Discharge at BOULDER CREEK AT NORTH 75TH ST. NEAR BOULDER, CO\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/c1dde8a073ab4f008fde40f217361493\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1986-10-01T00:00:00/2026-04-26T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06730200&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.178333 40.051667)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06730200\",\"siteName\":\"06730200\",\"datasetDescription\":\"Gage height at BOULDER CREEK AT NORTH 75TH ST. NEAR BOULDER, CO\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/7348e13af46a4da794504c6d550a37a7\",\"variableMeasured\":\"Gage height\",\"variableUnit\":\"ft\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"2020-10-07T16:45:00/2026-04-28T08:15:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?monitoring_location_id=USGS-06730200&parameter_code=00065&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.178333 40.051667)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06730500\",\"siteName\":\"06730500\",\"datasetDescription\":\"Discharge at BOULDER CREEK AT MOUTH NEAR LONGMONT, CO\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/3746616186894bd8a3fc87e7fde15809\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1986-10-01T06:30:00/2026-04-28T08:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?monitoring_location_id=USGS-06730500&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.020222 40.138778)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06730500\",\"siteName\":\"06730500\",\"datasetDescription\":\"Discharge at BOULDER CREEK AT MOUTH NEAR LONGMONT, CO\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/460189be03b743829059044df071255d\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1927-04-01T00:00:00/2026-04-26T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-06730500&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.020222 40.138778)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-06730500\",\"siteName\":\"06730500\",\"datasetDescription\":\"Gage height at BOULDER CREEK AT MOUTH NEAR LONGMONT, CO\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/24c5d30d1a90488fb8b186f5b66dda00\",\"variableMeasured\":\"Gage height\",\"variableUnit\":\"ft\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"2020-11-17T19:30:00/2026-04-28T08:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?monitoring_location_id=USGS-06730500&parameter_code=00065&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.020222 40.138778)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-400112105135800\",\"siteName\":\"400112105135800\",\"datasetDescription\":\"Water level, depth LSD at SB00107028DBC1\",\"type\":\"Well\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/6b6e23ff273d49dea3ee9c23171daf06\",\"variableMeasured\":\"Water level, depth LSD\",\"variableUnit\":\"ft\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1989-10-02T00:00:00/1990-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-400112105135800&parameter_code=72019&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.233322 40.019985)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-400115105135000\",\"siteName\":\"400115105135000\",\"datasetDescription\":\"Water level, depth LSD at SB00107028DBA2\",\"type\":\"Well\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/2e49f4c622ce40f0a20ebd255d73b7e6\",\"variableMeasured\":\"Water level, depth LSD\",\"variableUnit\":\"ft\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1989-09-30T00:00:00/1990-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-400115105135000&parameter_code=72019&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.231100 40.020819)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-400116105135100\",\"siteName\":\"400116105135100\",\"datasetDescription\":\"Water level, depth LSD at SB00107028DBA1\",\"type\":\"Well\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/621e9da9c99544e992b9cc1d3cdf55bc\",\"variableMeasured\":\"Water level, depth LSD\",\"variableUnit\":\"ft\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1989-09-30T00:00:00/1990-09-29T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-400116105135100&parameter_code=72019&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.231377 40.021096)\"}"
+          }
+        },
+        {
+          "mainstem": {
+            "type": "uri",
+            "value": "https://geoconnex.us/ref/mainstems/381404"
+          },
+          "datasets": {
+            "type": "literal",
+            "value": "{\"monitoringLocation\":\"https://geoconnex.us/usgs/monitoring-location/USGS-400118105134600\",\"siteName\":\"400118105134600\",\"datasetDescription\":\"Discharge at BOULDER CREEK AT COTTONWOOD GROVE NR BOULDER CO.\",\"type\":\"Stream\",\"url\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items/bc321fa606d24f1f810764e56bbd921e\",\"variableMeasured\":\"Discharge\",\"variableUnit\":\"ft^3/s\",\"measurementTechnique\":\"observation\",\"temporalCoverage\":\"1989-10-01T00:00:00/1990-09-30T00:00:00\",\"distributionName\":\"USGS Continuous Values Service\",\"distributionURL\":\"https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?monitoring_location_id=USGS-400118105134600&parameter_code=00060&f=json\",\"distributionFormat\":\"application/json\",\"wkt\":\"POINT(-105.229989 40.021652)\"}"
+          }
+        }
+      ]
+    },
+    "meta": {
+      "query-time-ms": 100,
+      "result-size-total": 15
+    }
+  }
+}
