@@ -30,8 +30,8 @@
 import os
 from tempfile import TemporaryDirectory
 
-import pytest
 import boto3
+import pytest
 from moto.server import ThreadedMotoServer
 
 from pygeoapi_plugins.provider.mvt_cache import (

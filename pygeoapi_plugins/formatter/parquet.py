@@ -30,7 +30,6 @@
 import io
 import logging
 
-import geopandas as gpd
 from pygeoapi.crs import DEFAULT_CRS, get_crs
 from pygeoapi.formatter.base import BaseFormatter
 

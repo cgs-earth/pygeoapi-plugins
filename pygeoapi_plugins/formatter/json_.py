@@ -30,10 +30,10 @@
 Returns content as JSON without HTML-escaping the serialized output
 """
 
-from contextlib import contextmanager
 import gc
 import logging
 import re
+from contextlib import contextmanager
 from typing import overload
 
 import orjson
