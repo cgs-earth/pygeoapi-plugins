@@ -36,6 +36,8 @@ import xml.sax.saxutils as saxutils
 from pygeoapi.formatter.base import BaseFormatter, FormatterSerializationError
 from pygeoapi.util import url_join
 
+from pygeoapi_plugins.formatter.json_ import gc_paused, read_feature
+
 LOGGER = logging.getLogger(__name__)
 
 URLSET = """<?xml version="1.0"?>
@@ -101,23 +103,28 @@ class XMLFormatter(BaseFormatter):
             ]
 
         try:
-            for i, feature in enumerate(data['features']):
-                if i >= 50000:
-                    LOGGER.warning('Maximum size of sitemap reached')
-                    break
+            with gc_paused():
+                for i, feature in enumerate(data['features']):
+                    if i >= 50000:
+                        LOGGER.warning('Maximum size of sitemap reached')
+                        break
 
-                try:
-                    loc = feature['properties'][self.uri_field]
-                except KeyError:
-                    loc = url_join(collection_url, 'items', str(feature['id']))
+                    feature = read_feature(feature)
 
-                loc = saxutils.escape(loc)
-                try:
-                    _ = URLSET_FOREACH.format(loc, lastmod)
-                    root.append(ET.fromstring(_))
-                except ET.ParseError as err:
-                    LOGGER.error(f'Unable to add {loc}')
-                    LOGGER.error(err)
+                    try:
+                        loc = feature['properties'][self.uri_field]
+                    except KeyError:
+                        loc = url_join(
+                            collection_url, 'items', str(feature['id'])
+                        )
+
+                    loc = saxutils.escape(loc)
+                    try:
+                        _ = URLSET_FOREACH.format(loc, lastmod)
+                        root.append(ET.fromstring(_))
+                    except ET.ParseError as err:
+                        LOGGER.error(f'Unable to add {loc}')
+                        LOGGER.error(err)
 
         except ValueError as err:
             LOGGER.error(err)

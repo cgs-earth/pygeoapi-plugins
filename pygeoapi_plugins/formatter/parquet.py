@@ -27,12 +27,13 @@
 #
 # =================================================================
 
-import geopandas as gpd
 import io
 import logging
 
 from pygeoapi.formatter.base import BaseFormatter
 from pygeoapi.crs import DEFAULT_CRS, get_crs
+
+from pygeoapi_plugins.formatter.geodataframe import from_features
 
 LOGGER = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ class ParquetFormatter(BaseFormatter):
         content_crs = options.get('content_crs') or DEFAULT_CRS
         crs = get_crs(content_crs)
         [auth, code] = crs.to_authority()
-        gdf = gpd.GeoDataFrame.from_features(data, crs=f'{auth}:{code}')
+        gdf = from_features(data, crs=f'{auth}:{code}')
 
         output = io.BytesIO()
         gdf.to_parquet(
