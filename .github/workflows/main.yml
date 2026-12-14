@@ -29,10 +29,9 @@ jobs:
         name: Setup Python
         with:
           python-version: 3.12
-      - name: Use ubuntuGIS unstable ppa
+      - name: Install GDAL and SpatiaLite
         run: |
-          sudo add-apt-repository ppa:ubuntugis/ubuntugis-unstable
-          sudo apt update
+          sudo apt-get update
           sudo apt-get install gdal-bin libgdal-dev libsqlite3-mod-spatialite -y
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.3
