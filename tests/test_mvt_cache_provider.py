@@ -305,6 +305,8 @@ def test_s3_disable_at_z(s3_config):
         )
         == tile
     )
+
+
 @pytest.mark.parametrize('cache_empty_tiles', [True, False])
 @pytest.mark.parametrize(
     'provider', [MVTPostgresFilesystem, MVTPostgresCache, MVTPostgresRedis]
