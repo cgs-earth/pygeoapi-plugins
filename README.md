@@ -335,6 +335,26 @@ providers:
     redis_port: ${REDIS_PORT} # Use REDIS_PORT from environment
 ```
 
+#### Caching empty tiles
+
+A tile with no features in it renders as an empty tile. By default, empty tiles are not cached, so every request for
+one queries PostgreSQL again. Set `cache_empty_tiles` to store them too, so that a request for an area without data
+is answered from the cache. This works with every cache provider.
+
+```yaml
+providers:
+  - type: tile
+    name: pygeoapi_plugins.provider.mvt_cache.MVTPostgresFilesystem
+    ...
+    cache_empty_tiles: true # Default is false
+```
+
+For sparse data, most tiles at higher zoom levels are empty, so this can add a large number of cache entries (empty
+files, in the filesystem cache). Keep `disable_cache_at_z` low enough to limit how many are stored.
+
+With `cache_empty_tiles` set, an empty first tile also counts as cached when pre-caching, so the collection is skipped
+on later runs.
+
 #### Pre-caching tiles
 
 Tiles are cached the first time they are requested. To fill a cache ahead of time, run the `mvt-cache pre-cache`
