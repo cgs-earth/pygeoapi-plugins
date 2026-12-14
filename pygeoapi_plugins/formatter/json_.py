@@ -30,6 +30,8 @@
 Returns content as JSON without HTML-escaping the serialized output
 """
 
+from contextlib import contextmanager
+import gc
 import logging
 import re
 from typing import overload
@@ -267,3 +269,34 @@ def _embed_geometry(feature: dict) -> dict:
             embedded[key] = orjson.Fragment(geometry)
 
     return {**feature, **embedded} if embedded else feature
+
+
+def read_feature(feature: dict) -> dict:
+    """
+    The feature's contents, parsed straight from its text if it is an
+    unread `GeoJSONFeature`, without filling the `GeoJSONFeature` itself
+
+    :param feature: `dict` of GeoJSON feature
+
+    :returns: `dict` of GeoJSON feature
+    """
+    if isinstance(feature, GeoJSONFeature) and not feature._loaded:
+        return orjson.loads(feature.raw)
+    return feature
+
+
+@contextmanager
+def gc_paused():
+    """
+    Pause the cyclic garbage collector, if it is running, while many
+    parsed features are created. Parsing creates a list for every
+    position, and those lists would set off repeated collections of
+    objects that are never part of a cycle.
+    """
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if enabled:
+            gc.enable()

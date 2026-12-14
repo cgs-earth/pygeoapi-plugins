@@ -31,8 +31,11 @@ from datetime import datetime
 import pytest
 import xml.etree.ElementTree as ET
 
+import orjson
+
 from pygeoapi.provider.csv_ import CSVProvider
 
+from pygeoapi_plugins.formatter.json_ import GeoJSONFeature
 from pygeoapi_plugins.formatter.xml import XMLFormatter
 
 
@@ -101,3 +104,19 @@ def test_xml_formatter_no_uri(config):
 
     now = datetime.now().strftime('%Y-%m-%dT%H:%M')
     assert now in lastmod
+
+
+def test_xml_formatter_geojson_feature(config):
+    p = CSVProvider(config)
+    f = XMLFormatter(config)
+    fc = p.query()
+    expected = f.write(data=fc)
+
+    fc['features'] = [GeoJSONFeature(orjson.dumps(i)) for i in fc['features']]
+    result = f.write(data=fc)
+
+    # lastmod is written to the second, so compare the locations
+    assert [i.text for i in ET.fromstring(result).iter('{*}loc')] == [
+        i.text for i in ET.fromstring(expected).iter('{*}loc')
+    ]
+    assert not any(i._loaded for i in fc['features'][1:])

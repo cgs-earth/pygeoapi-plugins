@@ -27,7 +27,6 @@
 #
 # =================================================================
 
-import geopandas as gpd
 import os
 import tempfile
 import zipfile
@@ -36,6 +35,8 @@ import logging
 
 from pygeoapi.formatter.base import BaseFormatter
 from pygeoapi.crs import DEFAULT_CRS
+
+from pygeoapi_plugins.formatter.geodataframe import from_features
 
 LOGGER = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ class ShapefileFormatter(BaseFormatter):
         dataset = options.get('dataset', 'data')
         content_crs = options.get('content_crs') or DEFAULT_CRS
 
-        gdf = gpd.GeoDataFrame.from_features(data, crs=content_crs)
+        gdf = from_features(data, crs=content_crs)
 
         # Create a temporary directory for shapefile components
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -127,7 +128,7 @@ class BaseShapeFormatter(BaseFormatter):
 
         output = io.BytesIO()
         content_crs = options.get('content_crs') or DEFAULT_CRS
-        gdf = gpd.GeoDataFrame.from_features(data, crs=content_crs)
+        gdf = from_features(data, crs=content_crs)
         try:
             gdf.to_file(output, driver=driver, use_arrow=True)
         except ModuleNotFoundError:
